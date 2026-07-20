@@ -1,0 +1,27 @@
+{
+  "name": "orangehrm",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test_demo": "cross-env ENV_NAME=demo npx playwright test",
+    "test_demo_chromium": "cross-env ENV_NAME=demo npx playwright test --project=chromium",
+    "test_demo_chromium_headed": "cross-env ENV_NAME=demo npx playwright test --project=chromium --headed",
+    "test_demo_firefox": "cross-env ENV_NAME=demo npx playwright test --project=firefox",
+    "test_demo_firefox_headed": "cross-env ENV_NAME=demo npx playwright test --project=firefox --headed"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.61.1",
+    "@types/crypto-js": "^4.2.2",
+    "@types/node": "^26.1.1"
+  },
+  "dependencies": {
+    "cross-env": "^10.1.0",
+    "crypto-js": "^4.2.0",
+    "dotenv": "^17.4.2"
+  }
+}

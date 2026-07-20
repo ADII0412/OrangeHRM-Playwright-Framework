@@ -1,0 +1,89 @@
+import { Locator, Page } from "@playwright/test";
+import BasePage from "./BasePage";
+import { EmployeeDetailsPage } from "./EmployeeDetailsPage";
+import { PIMPage } from "./PIMPage";
+import type { Employee } from "../models/PIMModels";
+
+export class AddEmployeePage extends BasePage{
+    // Employee Information
+    readonly employeeImageInput: Locator;
+    readonly firstNameInput: Locator;
+    readonly middleNameInput: Locator;
+    readonly lastNameInput: Locator;
+    readonly employeeIdInput: Locator;
+
+    // Login Details
+    readonly createLoginDetailsToggle: Locator;
+    readonly usernameInput: Locator;
+    readonly enabledStatusRadio: Locator;
+    readonly disabledStatusRadio: Locator;
+    readonly passwordInput: Locator;
+    readonly confirmPasswordInput: Locator;
+
+    // Actions
+    readonly saveButton: Locator;
+    readonly cancelButton: Locator;
+
+    // Validation
+    readonly requiredFieldErrors: Locator;
+
+    constructor(page: Page){
+        super(page);
+
+        // Employee Information
+        this.employeeImageInput = page.locator("input[type='file']");
+        this.firstNameInput = page.locator("input[name='firstName']");
+        this.middleNameInput = page.locator("input[name='middleName']");
+        this.lastNameInput = page.locator("input[name='lastName']");
+        this.employeeIdInput = page.locator(".oxd-input-group").filter({ hasText: "Employee Id" }).locator("input");
+
+        // Login Details
+        this.createLoginDetailsToggle = page.locator("input[type='checkbox']");
+        this.usernameInput = page.locator(".oxd-input-group").filter({ hasText: "Username" }).locator("input");
+        this.enabledStatusRadio = page.getByRole("radio", { name: "Enabled" });
+        this.disabledStatusRadio = page.getByRole("radio", { name: "Disabled" });
+        this.passwordInput = page.locator(".user-password-cell input[type='password']");
+        this.confirmPasswordInput = page.locator(".oxd-input-group").filter({ hasText: "Confirm Password" }).locator("input");
+
+        // Actions
+        this.saveButton = page.getByRole("button", { name: "Save" });
+        this.cancelButton = page.getByRole("button", { name: "Cancel" });
+
+        // Validation
+        this.requiredFieldErrors = page.locator(".oxd-input-group__message");
+    }
+
+    // Employee Information
+    async addEmployee(employee: Employee): Promise<EmployeeDetailsPage>{
+        await this.firstNameInput.fill(employee.firstName);
+        if(employee.middleName){
+            await this.middleNameInput.fill(employee.middleName);
+        }
+        await this.lastNameInput.fill(employee.lastName);
+        if(employee.employeeId){
+            await this.employeeIdInput.fill(employee.employeeId);
+        }
+        if(employee.photo){
+            await this.employeeImageInput.setInputFiles(employee.photo);
+        }
+        if(employee.loginDetails){
+            await this.createLoginDetailsToggle.check();
+            await this.usernameInput.fill(employee.loginDetails.username);
+            if(employee.loginDetails.status === "Enabled"){
+                await this.enabledStatusRadio.check();
+            }else{
+                await this.disabledStatusRadio.check();
+            }
+            await this.passwordInput.fill(employee.loginDetails.password);
+            await this.confirmPasswordInput.fill(employee.loginDetails.confirmPassword ?? employee.loginDetails.password);
+        }   
+        await this.saveButton.click();
+        return new EmployeeDetailsPage(this.page);
+    }
+
+    async clickCancel(): Promise<PIMPage>{
+        await this.cancelButton.click();
+        return new PIMPage(this.page);
+    }
+
+}
