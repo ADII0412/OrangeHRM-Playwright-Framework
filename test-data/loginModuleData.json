@@ -1,0 +1,13 @@
+{
+    "valid_username" : "Admin",
+    "valid_password" : "admin123",
+
+    "invalid_username" : "invalidUsername",
+    "invalid_password" : "invalidPassword",
+    "invalid_credential_text": "Invalid credentials",
+    "field_required_text": "Required",
+    "reset_password_username": "username",
+    "reset_password_confirmation_message": "Reset Password link sent successfully",
+
+    "dashboard_title": "Dashboard"
+}
