@@ -1,12 +1,14 @@
 import {test as baseTest, expect} from '@playwright/test';
-import { LoginPage } from '../pages/LoginPage';
-import { ResetPasswordPage } from '../pages/ResetPasswordPage';
 import { DashboardPage } from '../pages/DashboardPage';
+import { LoginPage } from '../pages/LoginPage';
+import { PIMPage } from '../pages/PIMPage';
+import { ResetPasswordPage } from '../pages/ResetPasswordPage';
 
 type PageFixture = {
-    loginPage: LoginPage;
-    resetPasswordPage: ResetPasswordPage;
     dashboardPage: DashboardPage;
+    loginPage: LoginPage;
+    pimPage: PIMPage;
+    resetPasswordPage: ResetPasswordPage;
 }
 
 export const test = baseTest.extend<PageFixture>({
@@ -18,6 +20,9 @@ export const test = baseTest.extend<PageFixture>({
     },
     dashboardPage: async({page}, use) => {
         await use(new DashboardPage(page));
+    },
+    pimPage: async({page}, use) =>{
+        await use(new PIMPage(page));
     }
 })
 

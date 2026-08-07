@@ -1,8 +1,4 @@
 import { Locator, Page } from "@playwright/test";
-import { DashboardPage } from "../pages/DashboardPage";
-import { AdminPage } from "../pages/AdminPage";
-import { PIMPage } from "../pages/PIMPage";
-import { LeavePage } from "../pages/LeavePage";
 
 export default class Sidebar {
     readonly page: Page;
@@ -20,24 +16,20 @@ export default class Sidebar {
 
     }
 
-    async gotoDashboard(): Promise<DashboardPage> {
+    async gotoDashboard(): Promise<void> {
         await this.dashboardLink.click();
-        return new DashboardPage(this.page);
     }
 
-    async gotoAdmin(): Promise<AdminPage> {
+    async gotoAdmin(): Promise<void> {
         await this.adminLink.click();
-        return new AdminPage(this.page);
     }
 
-    async gotoPIM(): Promise<PIMPage> {
+    async gotoPIM(): Promise<void> {
         await this.pimLink.click();
-        return new PIMPage(this.page);
     }
 
-    async gotoLeave(): Promise<LeavePage> {
+    async gotoLeave(): Promise<void> {
         await this.leaveLink.click();
-        return new LeavePage(this.page);
     }
 
 }
