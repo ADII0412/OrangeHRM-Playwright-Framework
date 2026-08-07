@@ -19,8 +19,7 @@ export class PIMPage extends BasePage{
 
     // Employee List
     readonly addButton: Locator;
-    readonly editButton: Locator;
-    readonly deleteButton: Locator;
+    readonly employeeRows: Locator;
     readonly confirmDeleteButton: Locator;
 
     constructor(page: Page){
@@ -39,14 +38,12 @@ export class PIMPage extends BasePage{
 
         // Employee List
         this.addButton = page.getByRole("button", { name: "Add" });
-        this.editButton = page.locator("button:has(.bi-pencil-fill)");
-        this.deleteButton = page.locator("button:has(.bi-trash)");
+        this.employeeRows = page.locator('.oxd-table-card');
         this.confirmDeleteButton = page.getByRole("button", { name: "Yes, Delete" });
     }
 
     // Employee Search
     async searchEmployee(options: EmployeeSearchOptions): Promise<void>{
-
         if(options.employeeName){
             await this.employeeNameInput.fill(options.employeeName);
         }
@@ -87,18 +84,26 @@ export class PIMPage extends BasePage{
     }
 
     // Employee List
+    private employeeRow(employeeId: string): Locator{
+        return this.employeeRows.filter({has: this.page.getByText(employeeId,{exact:true})});
+    }
+
+    employeeExists(employeeId: string): Locator{
+        return this.employeeRows.filter({has: this.page.getByText(employeeId,{exact:true})});
+    }
+
     async clickAddEmployee(): Promise<AddEmployeePage>{
         await this.addButton.click();
         return new AddEmployeePage(this.page);
     }
 
-    async editEmployee(): Promise<EmployeeDetailsPage>{
-        await this.editButton.first().click();
+    async openEmployee(employeeId: string): Promise<EmployeeDetailsPage>{
+        await this.employeeRow(employeeId).locator('.bi-pencil-fill').click();
         return new EmployeeDetailsPage(this.page);
     }
 
-    async deleteEmployee(): Promise<void>{
-        await this.deleteButton.first().click();
+    async deleteEmployee(employeeId: string): Promise<void>{
+        await this.employeeRow(employeeId).locator('.bi-trash').click();
         await this.confirmDeleteButton.click();
     }
 }

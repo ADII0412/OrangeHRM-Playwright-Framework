@@ -5,6 +5,8 @@ import { PIMPage } from "./PIMPage";
 import type { Employee } from "../models/PIMModels";
 
 export class AddEmployeePage extends BasePage{
+    readonly pageHeading: Locator;
+
     // Employee Information
     readonly employeeImageInput: Locator;
     readonly firstNameInput: Locator;
@@ -29,6 +31,8 @@ export class AddEmployeePage extends BasePage{
 
     constructor(page: Page){
         super(page);
+
+        this.pageHeading = page.getByRole('heading',{name:'Add Employee'});
 
         // Employee Information
         this.employeeImageInput = page.locator("input[type='file']");
@@ -56,13 +60,9 @@ export class AddEmployeePage extends BasePage{
     // Employee Information
     async addEmployee(employee: Employee): Promise<EmployeeDetailsPage>{
         await this.firstNameInput.fill(employee.firstName);
-        if(employee.middleName){
-            await this.middleNameInput.fill(employee.middleName);
-        }
+        await this.fillIfProvided(this.middleNameInput,employee.middleName);
         await this.lastNameInput.fill(employee.lastName);
-        if(employee.employeeId){
-            await this.employeeIdInput.fill(employee.employeeId);
-        }
+        await this.fillIfProvided(this.employeeIdInput,employee.employeeId);
         if(employee.photo){
             await this.employeeImageInput.setInputFiles(employee.photo);
         }
@@ -78,7 +78,12 @@ export class AddEmployeePage extends BasePage{
             await this.confirmPasswordInput.fill(employee.loginDetails.confirmPassword ?? employee.loginDetails.password);
         }   
         await this.saveButton.click();
+        await this.waitForLoader();
         return new EmployeeDetailsPage(this.page);
+    }
+
+    async getEmployeeId(): Promise<string>{
+        return await this.employeeIdInput.inputValue();
     }
 
     async clickCancel(): Promise<PIMPage>{
