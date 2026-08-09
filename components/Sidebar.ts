@@ -26,6 +26,7 @@ export default class Sidebar {
 
     async gotoPIM(): Promise<void> {
         await this.pimLink.click();
+        await this.page.waitForURL(/viewEmployeeList/);
     }
 
     async gotoLeave(): Promise<void> {

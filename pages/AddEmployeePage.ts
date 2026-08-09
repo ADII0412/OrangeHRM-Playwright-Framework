@@ -42,7 +42,7 @@ export class AddEmployeePage extends BasePage{
         this.employeeIdInput = page.locator(".oxd-input-group").filter({ hasText: "Employee Id" }).locator("input");
 
         // Login Details
-        this.createLoginDetailsToggle = page.locator("input[type='checkbox']");
+        this.createLoginDetailsToggle = page.locator(".oxd-switch-input");
         this.usernameInput = page.locator(".oxd-input-group").filter({ hasText: "Username" }).locator("input");
         this.enabledStatusRadio = page.getByRole("radio", { name: "Enabled" });
         this.disabledStatusRadio = page.getByRole("radio", { name: "Disabled" });
@@ -67,17 +67,18 @@ export class AddEmployeePage extends BasePage{
             await this.employeeImageInput.setInputFiles(employee.photo);
         }
         if(employee.loginDetails){
-            await this.createLoginDetailsToggle.check();
+            await this.createLoginDetailsToggle.click();
             await this.usernameInput.fill(employee.loginDetails.username);
             if(employee.loginDetails.status === "Enabled"){
-                await this.enabledStatusRadio.check();
+                await this.enabledStatusRadio.click({ force: true });
             }else{
-                await this.disabledStatusRadio.check();
+                await this.disabledStatusRadio.click({ force: true });
             }
             await this.passwordInput.fill(employee.loginDetails.password);
             await this.confirmPasswordInput.fill(employee.loginDetails.confirmPassword ?? employee.loginDetails.password);
         }   
         await this.saveButton.click();
+        await this.page.getByRole("heading", { name: "Personal Details" }).waitFor({ state: "visible"});
         await this.waitForLoader();
         return new EmployeeDetailsPage(this.page);
     }

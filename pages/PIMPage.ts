@@ -5,6 +5,7 @@ import { EmployeeDetailsPage } from "./EmployeeDetailsPage";
 import type { EmployeeSearchOptions } from "../models/PIMModels";
 
 export class PIMPage extends BasePage{
+    readonly pageTitle: Locator;
 
     // Employee Search
     readonly employeeNameInput: Locator;
@@ -21,13 +22,16 @@ export class PIMPage extends BasePage{
     readonly addButton: Locator;
     readonly employeeRows: Locator;
     readonly confirmDeleteButton: Locator;
+    readonly noRecordsFoundText: Locator;
 
     constructor(page: Page){
         super(page);
 
+        this.pageTitle = page.getByRole("heading",{name:"PIM"})
+
         // Employee Search
         this.employeeNameInput = page.locator(".oxd-input-group").filter({ hasText: "Employee Name" }).locator("input");
-        this.employeeIdInput = page.locator(".oxd-input-group").filter({ hasText: "Employee Id" }).locator("input");
+        this.employeeIdInput = page.locator(".oxd-input-group").filter({ hasText: "Employee Id" }).locator("input");;
         this.employmentStatusDropdown = page.locator(".oxd-input-group").filter({ hasText: "Employment Status" }).locator(".oxd-select-wrapper");
         this.includeDropdown = page.locator(".oxd-input-group").filter({ hasText: "Include" }).locator(".oxd-select-wrapper");
         this.supervisorNameInput = page.locator(".oxd-input-group").filter({ hasText: "Supervisor Name" }).locator("input");
@@ -40,6 +44,7 @@ export class PIMPage extends BasePage{
         this.addButton = page.getByRole("button", { name: "Add" });
         this.employeeRows = page.locator('.oxd-table-card');
         this.confirmDeleteButton = page.getByRole("button", { name: "Yes, Delete" });
+        this.noRecordsFoundText = page.getByText('No Records Found');
     }
 
     // Employee Search
@@ -77,14 +82,16 @@ export class PIMPage extends BasePage{
         }
 
         await this.searchButton.click();
+        await this.waitForLoader();
     }
 
     async resetSearch(): Promise<void>{
         await this.resetButton.click();
+        await this.waitForLoader()
     }
 
     // Employee List
-    private employeeRow(employeeId: string): Locator{
+    employeeRow(employeeId: string): Locator{
         return this.employeeRows.filter({has: this.page.getByText(employeeId,{exact:true})});
     }
 
@@ -105,5 +112,6 @@ export class PIMPage extends BasePage{
     async deleteEmployee(employeeId: string): Promise<void>{
         await this.employeeRow(employeeId).locator('.bi-trash').click();
         await this.confirmDeleteButton.click();
+        await this.waitForLoader();
     }
 }

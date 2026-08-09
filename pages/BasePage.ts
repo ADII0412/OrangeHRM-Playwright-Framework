@@ -19,11 +19,17 @@ export default class BasePage {
     }
 
     async waitForLoader(){
-        await this.page.locator('.oxd-loading-spinner').waitFor({state:'hidden'});
+       const loader = this.page.locator(".oxd-loading-spinner").last();
+       try {
+           await loader.waitFor({ state: "visible", timeout: 2000 });
+           await loader.waitFor({ state: "hidden" });
+       } catch {
+           // spinner never appeared — action was likely synchronous, nothing to wait for
+       }
     }
 
     protected async fillIfProvided(locator: Locator, value?: string){
-        if(value !== undefined){
+        if(value){
             await locator.fill(value);
         }
     }
