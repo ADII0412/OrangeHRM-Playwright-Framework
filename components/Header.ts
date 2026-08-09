@@ -1,9 +1,7 @@
 import {Page, Locator} from '@playwright/test';
-import { LoginPage } from '../pages/LoginPage';
 
 export default class Header {
     readonly page: Page;
-    readonly pageTitle: Locator;
     readonly userDropdownMenu: Locator;
     readonly logoutLink: Locator;
     readonly aboutLink: Locator
@@ -13,7 +11,6 @@ export default class Header {
     constructor(page: Page){
         this.page = page;
         this.userDropdownMenu = page.locator('.oxd-userdropdown');
-        this.pageTitle = page.locator('.oxd-topbar-header-breadcrumb');
         this.aboutLink = page.getByRole('menuitem', { name: 'About' });
         this.supportLink = page.getByRole('menuitem', { name: 'Support' });
         this.changePasswordLink = page.getByRole('menuitem', { name: 'Change Password' });
@@ -26,9 +23,8 @@ export default class Header {
      *
      * @returns LoginPage
      */
-    async logout(): Promise<LoginPage>{
+    async logout(): Promise<void>{
         await this.userDropdownMenu.click();
         await this.logoutLink.click();
-        return new LoginPage(this.page)
     }
 }
